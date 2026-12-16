@@ -30,3 +30,7 @@ ml/runs/
 Thumbs.db
 .vscode/
 .idea/
+
+logs/
+*.log
+*.err
