@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install backend dependencies
+        run: pip install -r requirements.txt
+      - name: Run backend test suite (unit, API, auth, engine, migrations)
+        run: python -m pytest tests -v
+        env:
+          DATABASE_URL: sqlite:///./ci_agroclimate.db
+          JWT_SECRET: ci-secret-not-for-production
+
+  ml-pipeline:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ML + backend engine dependencies
+        run: |
+          pip install -r ml/requirements.txt
+          pip install "sqlalchemy>=2,<3"
+      - name: Build dataset from documented engine
+        run: python ml/build_dataset.py
+      - name: Train and evaluate models
+        run: python ml/train.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ml-artifacts
+          path: |
+            ml/artifacts/model.joblib
+            ml/artifacts/metadata.json
+            ml/artifacts/evaluation_report.json
+            datasets/dataset_card.json
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run frontend tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: [backend-tests, frontend-build]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend image
+        run: docker build -t agroclimate-backend ./backend
+      - name: Build frontend image
+        run: docker build -t agroclimate-frontend ./frontend
