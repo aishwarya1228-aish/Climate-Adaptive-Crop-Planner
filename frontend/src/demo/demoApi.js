@@ -356,35 +356,79 @@ export async function demoApiFetch(path, options = {}) {
   throw new Error(`Demo mode: no sample data for ${pathname}`);
 }
 
-function demoReportText(district) {
+// Formal report layout requested for the in-app advisory PDF:
+// Times New Roman (PDF core Times-Roman/Times-Bold), body text 12 pt,
+// title and headings centred in CAPITAL letters, centred contents, and
+// a border line on all four sides of the A4 page.
+function demoReportLines(district) {
   const recs = recommendations(district, 4).recommendations;
   return [
-    "AGROCLIMATE INTELLIGENCE — DEMO ADVISORY REPORT",
-    `District: ${district.name}`,
-    "This is a demo report generated in the browser from sample data.",
-    "The full system generates a PDF via the FastAPI backend (ReportLab).",
-    "",
-    "Top demo crop recommendations:",
-    ...recs.map((r) => `- ${r.crop_name}: ${r.score}/100 (${r.label})`),
-  ].join("\n");
+    { text: "AGROCLIMATE INTELLIGENCE", kind: "title" },
+    { text: "DEMO ADVISORY REPORT", kind: "heading" },
+    { text: "", kind: "body" },
+    { text: `DISTRICT: ${district.name.toUpperCase()}`, kind: "heading" },
+    { text: "This is a demo report generated in the browser from sample data.", kind: "body" },
+    { text: "The full system generates this report via the FastAPI backend.", kind: "body" },
+    { text: "", kind: "body" },
+    { text: "TOP DEMO CROP RECOMMENDATIONS", kind: "heading" },
+    ...recs.map((r, i) => ({
+      text: `${i + 1}. ${r.crop_name} - ${r.score}/100 (${r.label})`,
+      kind: "body",
+    })),
+    { text: "", kind: "body" },
+    { text: "NOTE", kind: "heading" },
+    { text: "Sample data for demonstration only. Confirm locally before sowing.", kind: "body" },
+  ];
+}
+
+// Approximate Times character widths (units per em) so each line can be
+// centred on the page without embedding a font.
+function timesWidth(text, size) {
+  const widths = { " ": 250, i: 278, j: 278, l: 278, I: 333, f: 333, t: 278, r: 333,
+    ".": 250, ",": 250, ":": 278, ";": 278, "-": 333, "(": 333, ")": 333, "/": 278,
+    m: 778, w: 722, M: 889, W: 944 };
+  let units = 0;
+  for (const ch of text) {
+    if (widths[ch] !== undefined) units += widths[ch];
+    else if (ch >= "0" && ch <= "9") units += 500;
+    else if (ch >= "A" && ch <= "Z") units += 667;
+    else units += 500;
+  }
+  return (units / 1000) * size;
 }
 
 // Build a real, minimal one-page PDF in the browser so the downloaded
 // advisory_report.pdf opens in PDF readers (demo mode has no backend).
 function demoReportPdf(district) {
-  const lines = demoReportText(district).replaceAll("—", "-").split("\n");
+  const pageWidth = 595; // A4 points
   const escape = (text) => text.replaceAll("\\", "\\\\").replaceAll("(", "\\(").replaceAll(")", "\\)");
+  const styles = {
+    title: { font: "/F2", size: 16, leading: 24 },
+    heading: { font: "/F2", size: 12, leading: 20 },
+    body: { font: "/F1", size: 12, leading: 18 },
+  };
+  let y = 780;
+  const textOps = [];
+  for (const line of demoReportLines(district)) {
+    const style = styles[line.kind];
+    if (line.text) {
+      const x = Math.max(48, (pageWidth - timesWidth(line.text, style.size)) / 2);
+      textOps.push(`${style.font} ${style.size} Tf`, `1 0 0 1 ${x.toFixed(1)} ${y} Tm`, `(${escape(line.text)}) Tj`);
+    }
+    y -= style.leading;
+  }
   const content = [
-    "BT", "/F1 13 Tf", "56 780 Td", "18 TL",
-    ...lines.flatMap((line, i) => i === 0 ? [`(${escape(line)}) Tj`] : ["T*", `(${escape(line)}) Tj`]),
-    "ET",
+    // Border line on all four sides of the page.
+    "1.5 w", "36 36 523 770 re", "S",
+    "BT", ...textOps, "ET",
   ].join("\n");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>",
     `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold >>",
   ];
   let pdf = "%PDF-1.4\n";
   const offsets = [];

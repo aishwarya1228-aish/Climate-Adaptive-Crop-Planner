@@ -5,18 +5,19 @@ from io import BytesIO
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-BRAND = colors.HexColor("#173F35")
-SAGE = colors.HexColor("#A5B9A1")
-IVORY = colors.HexColor("#F7F6F0")
+BRAND = colors.HexColor("#0B6B4F")
+SAGE = colors.HexColor("#0B8457")
+IVORY = colors.HexColor("#D9F2E3")
 
-H1 = ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=16, textColor=BRAND, spaceAfter=6)
-H2 = ParagraphStyle("h2", fontName="Helvetica-Bold", fontSize=11, textColor=BRAND, spaceBefore=10, spaceAfter=4)
-BODY = ParagraphStyle("body", fontName="Helvetica", fontSize=9.5, leading=13)
-SMALL = ParagraphStyle("small", fontName="Helvetica", fontSize=8, textColor=colors.HexColor("#252C29"))
+H1 = ParagraphStyle("h1", fontName="Times-Bold", fontSize=16, leading=20, alignment=TA_CENTER, textColor=BRAND, spaceAfter=6)
+H2 = ParagraphStyle("h2", fontName="Times-Bold", fontSize=12, leading=16, alignment=TA_CENTER, textColor=BRAND, spaceBefore=12, spaceAfter=6)
+BODY = ParagraphStyle("body", fontName="Times-Roman", fontSize=12, leading=16, alignment=TA_CENTER)
+SMALL = ParagraphStyle("small", fontName="Times-Roman", fontSize=12, leading=16, alignment=TA_CENTER, textColor=colors.HexColor("#1F2A24"))
 
 
 def _kv_table(rows: list[tuple[str, str]]) -> Table:
@@ -24,12 +25,23 @@ def _kv_table(rows: list[tuple[str, str]]) -> Table:
     table.setStyle(TableStyle([
         ("GRID", (0, 0), (-1, -1), 0.4, SAGE),
         ("BACKGROUND", (0, 0), (0, -1), IVORY),
-        ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+        ("FONTNAME", (0, 0), (-1, -1), "Times-Roman"),
+        ("FONTSIZE", (0, 0), (-1, -1), 12),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("TOPPADDING", (0, 0), (-1, -1), 3),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
     ]))
     return table
+
+
+def _page_border(canvas, doc) -> None:
+    """Border line on all four sides of every page."""
+    canvas.saveState()
+    canvas.setStrokeColor(BRAND)
+    canvas.setLineWidth(1.5)
+    canvas.rect(36, 36, A4[0] - 72, A4[1] - 72, stroke=1, fill=0)
+    canvas.restoreState()
 
 
 def build_advisory_pdf(report: dict) -> bytes:
@@ -38,11 +50,11 @@ def build_advisory_pdf(report: dict) -> bytes:
     doc = SimpleDocTemplate(buffer, pagesize=A4, title=f"Advisory Report - {report.get('farmer_name', '')}")
     story = [
         Paragraph("AGROCLIMATE INTELLIGENCE", H1),
-        Paragraph("Climate-Adaptive Crop Planning and Sowing Advisory Report", BODY),
+        Paragraph("CLIMATE-ADAPTIVE CROP PLANNING AND SOWING ADVISORY REPORT", H2),
         Spacer(1, 6),
     ]
 
-    story.append(Paragraph("1. Farmer and Location", H2))
+    story.append(Paragraph("1. FARMER AND LOCATION", H2))
     story.append(_kv_table([
         ("Farmer", str(report.get("farmer_name", "-"))),
         ("District", f"{report.get('district_name', '-')} ({report.get('district_name_ta', '-')})"),
@@ -50,7 +62,7 @@ def build_advisory_pdf(report: dict) -> bytes:
         ("Coordinates", f"{report.get('latitude')}, {report.get('longitude')}"),
     ]))
 
-    story.append(Paragraph("2. Weather Summary", H2))
+    story.append(Paragraph("2. WEATHER SUMMARY", H2))
     weather = report.get("weather") or {}
     if weather:
         story.append(_kv_table([
@@ -64,7 +76,7 @@ def build_advisory_pdf(report: dict) -> bytes:
     else:
         story.append(Paragraph("Weather provider unavailable at generation time; weather section omitted.", BODY))
 
-    story.append(Paragraph("3. Soil Information", H2))
+    story.append(Paragraph("3. SOIL INFORMATION", H2))
     soil = report.get("soil") or {}
     if soil:
         story.append(_kv_table([
@@ -79,7 +91,7 @@ def build_advisory_pdf(report: dict) -> bytes:
     else:
         story.append(Paragraph("No soil record on file; soil-dependent suitability factors were skipped.", BODY))
 
-    story.append(Paragraph("4. Recommended Crops", H2))
+    story.append(Paragraph("4. RECOMMENDED CROPS", H2))
     rec_rows = [("Crop", "Score", "Suitability")]
     for rec in (report.get("recommendations") or [])[:6]:
         rec_rows.append((str(rec.get("crop_name", "-")), str(rec.get("score", "-")), str(rec.get("label", "-"))))
@@ -87,11 +99,11 @@ def build_advisory_pdf(report: dict) -> bytes:
 
     if report.get("recommendations"):
         top = report["recommendations"][0]
-        story.append(Paragraph("Explanation for the top recommendation", H2))
+        story.append(Paragraph("EXPLANATION FOR THE TOP RECOMMENDATION", H2))
         for factor in top.get("factors", []):
             story.append(Paragraph(f"- {factor.get('factor')}: {factor.get('detail')}", BODY))
 
-    story.append(Paragraph("5. Sowing Window", H2))
+    story.append(Paragraph("5. SOWING WINDOW", H2))
     sowing = report.get("sowing") or {}
     if sowing:
         story.append(_kv_table([
@@ -104,7 +116,7 @@ def build_advisory_pdf(report: dict) -> bytes:
     else:
         story.append(Paragraph("Sowing advisory unavailable for this combination.", BODY))
 
-    story.append(Paragraph("6. Climate Risks", H2))
+    story.append(Paragraph("6. CLIMATE RISKS", H2))
     if report.get("risks"):
         for risk in report["risks"]:
             story.append(Paragraph(
@@ -113,11 +125,11 @@ def build_advisory_pdf(report: dict) -> bytes:
     else:
         story.append(Paragraph("No risk assessment data available for this run.", BODY))
 
-    story.append(Paragraph("7. Data Sources", H2))
+    story.append(Paragraph("7. DATA SOURCES", H2))
     for source in report.get("sources", []):
         story.append(Paragraph(f"- {source}", BODY))
 
-    story.append(Paragraph("8. Report Metadata", H2))
+    story.append(Paragraph("8. REPORT METADATA", H2))
     story.append(_kv_table([
         ("Generated at (UTC)", str(report.get("generated_at", "-"))),
         ("Report ID", str(report.get("report_id", "-"))),
@@ -130,5 +142,5 @@ def build_advisory_pdf(report: dict) -> bytes:
         "professional agronomic advice or a soil-testing laboratory report. Forecast data carries inherent "
         "uncertainty; treat all recommendations as indicative and confirm locally.", SMALL))
 
-    doc.build(story)
+    doc.build(story, onFirstPage=_page_border, onLaterPages=_page_border)
     return buffer.getvalue()
