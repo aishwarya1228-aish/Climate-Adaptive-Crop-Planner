@@ -4,6 +4,7 @@ import { Bell, Globe, LayoutDashboard, Leaf, LogOut, Map as MapIcon, CloudRain,
   Droplets, Sprout, CalendarClock, ShieldAlert, LineChart, FileText, Settings, User } from "lucide-react";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { api } from "../api/client.js";
+import { DEMO_MODE } from "../demo/demoApi.js";
 import { useI18n } from "../i18n/index.jsx";
 
 const NAV = [
@@ -87,6 +88,13 @@ export default function Layout() {
         </nav>
       </header>
       <main className={`flex-1 max-w-7xl w-full mx-auto px-4 py-6 ${isTamil ? "ta" : ""}`}>
+        {DEMO_MODE && (
+          <p role="note" className="mb-4 rounded-lg border border-gold bg-gold/20 px-4 py-2.5 text-sm text-charcoal">
+            <strong>Demo mode</strong> — sample data, backend not connected. Weather is live from
+            Open-Meteo when available; recommendations use a simplified client-side scoring port.
+            Run the FastAPI backend for the full system.
+          </p>
+        )}
         <Outlet />
       </main>
       <footer className="bg-stone/70 border-t border-stone text-xs text-charcoal/70 py-3">

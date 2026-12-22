@@ -1,4 +1,6 @@
-const BASE = "/api/v1";
+import { DEMO_MODE, demoApiFetch, demoDownload } from "../demo/demoApi.js";
+
+const BASE = import.meta.env.VITE_API_BASE_URL || "/api/v1";
 
 const TOKEN_KEY = "aci.access";
 const REFRESH_KEY = "aci.refresh";
@@ -34,6 +36,7 @@ async function tryRefresh() {
 }
 
 export async function apiFetch(path, options = {}, retried = false) {
+  if (DEMO_MODE) return demoApiFetch(path, options);
   const headers = new Headers(options.headers || {});
   const token = tokenStore.access;
   if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -79,6 +82,7 @@ export const api = {
   postParams: (path, params) =>
     apiFetch(`${path}${path.includes("?") ? "&" : "?"}${new URLSearchParams(params).toString()}`, { method: "POST" }),
   download: async (path) => {
+    if (DEMO_MODE) return demoDownload(path);
     const headers = new Headers();
     const token = tokenStore.access;
     if (token) headers.set("Authorization", `Bearer ${token}`);

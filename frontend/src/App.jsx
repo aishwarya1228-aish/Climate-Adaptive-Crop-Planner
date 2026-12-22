@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { DEMO_MODE } from "./demo/demoApi.js";
 import { useAuth } from "./auth/AuthContext.jsx";
 import Layout from "./components/Layout.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
@@ -26,7 +27,7 @@ function Protected({ children, adminOnly = false }) {
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/auth" replace />} />
+      <Route path="/" element={<Navigate to={DEMO_MODE ? "/app" : "/auth"} replace />} />
       <Route path="/auth" element={<AuthPage />} />
       <Route path="/app" element={<Protected><Layout /></Protected>}>
         <Route index element={<Dashboard />} />
@@ -42,7 +43,7 @@ export default function App() {
         <Route path="profile" element={<ProfilePage />} />
         <Route path="admin" element={<Protected adminOnly><AdminPage /></Protected>} />
       </Route>
-      <Route path="*" element={<Navigate to="/auth" replace />} />
+      <Route path="*" element={<Navigate to={DEMO_MODE ? "/app" : "/auth"} replace />} />
     </Routes>
   );
 }

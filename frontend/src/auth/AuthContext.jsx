@@ -1,13 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api, tokenStore } from "../api/client.js";
+import { DEMO_MODE } from "../demo/demoApi.js";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(
+    DEMO_MODE ? { id: 1, email: "demo.farmer@example.com", full_name: "Demo Farmer", role: "farmer" } : null,
+  );
+  const [loading, setLoading] = useState(!DEMO_MODE);
 
   const loadUser = useCallback(async () => {
+    if (DEMO_MODE) { setLoading(false); return; }
     if (!tokenStore.access) {
       setUser(null);
       setLoading(false);
@@ -44,6 +48,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
+    if (DEMO_MODE) return; // demo session stays signed in as the demo farmer
     try {
       await api.post("/auth/logout");
     } catch (err) { /* token may already be expired */ }

@@ -1,0 +1,18 @@
+{
+  "name": "crop_suitability_dataset",
+  "rows": 12000,
+  "label_column": "label",
+  "label_definition": "Crop with the highest documented rule-engine suitability score for the sample's soil/climate/season features (engine in backend/app/services/recommendation_engine.py).",
+  "feature_sources": {
+    "soil_ph_npk": "Sampled fertility-class grids derived from documented Indian soil-test rating conventions (docs/DATA_SOURCES.md).",
+    "soil_texture_class": "Enumerated common Tamil Nadu soil texture classes (reference list).",
+    "mean_temp_c": "Sampled values spanning crop requirement temperature ranges.",
+    "annual_rainfall_mm": "Sampled values spanning crop requirement rainfall ranges.",
+    "season": "Kharif / Rabi / Summer agronomic seasons."
+  },
+  "limitations": [
+    "Labels are rule-engine derived, not field-observed outcomes; metrics approximate the engine.",
+    "Synthetic feature combinations cover documented grids, not measured farm survey data."
+  ],
+  "generated_at": "2026-12-22T08:15:47.114651+00:00"
+}

@@ -53,8 +53,8 @@ def sowing_advisories(district_id: int | None = None, crop_id: int | None = None
             continue
         db.add(SowingAdvisory(
             user_id=user.id, district_id=district.id, crop_id=crop.id,
-            recommended_start=advisory["recommended_start"],
-            recommended_end=advisory["recommended_end"],
+            recommended_start=date.fromisoformat(advisory["recommended_start"]),
+            recommended_end=date.fromisoformat(advisory["recommended_end"]),
             status=advisory["status"], explanation=advisory["explanation"],
             confidence=advisory["confidence"],
             inputs={"window_label": advisory["window_label"],

@@ -41,7 +41,7 @@ class PredictionIn(BaseModel):
     season: str = Field(pattern="^(Kharif|Rabi|Summer)$")
     soil_ph: float = Field(ge=0, le=14)
     nitrogen_kg_ha: float = Field(ge=0, le=2000)
-    phosphorus_kg_ha: float(ge=0, le=2000)
+    phosphorus_kg_ha: float = Field(ge=0, le=2000)
     potash_kg_ha: float = Field(ge=0, le=5000)
     mean_temp_c: float = Field(ge=-10, le=55)
     annual_rainfall_mm: float = Field(ge=0, le=6000)

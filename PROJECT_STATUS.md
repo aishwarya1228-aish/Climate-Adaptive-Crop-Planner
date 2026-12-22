@@ -1,16 +1,16 @@
 # PROJECT STATUS — AGROCLIMATE INTELLIGENCE
 
-Last updated: 2026-12-16 (session halted by user during environment verification).
+Last updated: 2026-12-22 (runtime verification executed; see ledger).
 
 ## Overall state
 
-**Code-complete for all 15 modules; runtime verification is INCOMPLETE and must not
-be claimed as done.** The repository contains the full integrated implementation
-(backend, frontend, ML pipeline, database schema/migration, Docker/CI, documentation),
-but automated verification could not finish on this machine because Python package
-installation failed (see Environment blockers). Do not present test results, ML
-metrics, or "app runs" claims until the commands below have been executed and their
-real outputs recorded in this file.
+**Code-complete for all 15 modules; runtime verification executed 2026-12-22.**
+Backend pytest (31 passed), frontend Vitest (7 passed), frontend production
+build, GitHub Pages demo build, and the ML dataset/training pipeline were run
+for real; actual outputs are recorded in the ledger below. Three backend bugs
+found by the first test run (missing `String` import, a `float(...)` schema
+typo, sowing dates inserted as strings) and two frontend test bugs were fixed.
+Docker compose smoke test and live weather-provider check remain unexecuted.
 
 ## Implemented and present in the repository
 
@@ -64,17 +64,28 @@ real outputs recorded in this file.
 | Check | Command | Result |
 | --- | --- | --- |
 | Frontend dependency install | `npm install` (frontend) | ✅ executed successfully (`node_modules` present) |
-| Backend dependency install | `pip install ...` | ❌ FAILED — pip unusable in this environment (see below) |
-| Backend pytest suite | `cd backend && python -m pytest tests -v` | ⛔ NOT executed (deps missing) |
-| Alembic upgrade/downgrade | `python -m alembic upgrade head` / `downgrade base` | ⛔ NOT executed (covered by an included test, still unrun) |
-| ML dataset build | `python ml/build_dataset.py` | ⛔ NOT executed |
-| ML training/evaluation | `python ml/train.py` | ⛔ NOT executed — NO metrics exist yet; never cite invented numbers |
-| Frontend tests | `cd frontend && npm test` | ⛔ NOT executed |
-| Frontend production build | `cd frontend && npm run build` | ⛔ NOT executed |
+| Backend dependency install | `pip install -r backend/requirements.txt` (venv, Python 3.12)` | ✅ executed successfully 2026-12-22 |
+| Backend pytest suite | `cd backend && python -m pytest tests -q` | ✅ 31 passed (2026-12-22, after fixing 3 bugs found by the run) |
+| Alembic upgrade/downgrade | `python -m alembic upgrade head` / `downgrade base` | ✅ executed via tests/test_migrations.py in the 2026-12-22 pytest run (31 passed) |
+| ML dataset build | `python ml/build_dataset.py` | ✅ 12,000 rows written to datasets/crop_suitability_dataset.csv (2026-12-22) |
+| ML training/evaluation | `python ml/train.py` | ✅ RandomForest selected (validation macro-F1 0.8585 vs ExtraTrees 0.8016, LogisticRegression 0.4753); test accuracy 0.9329, macro-F1 0.8152 on 2,400 rows. Labels are rule-engine-derived: metrics measure approximation of the engine, NOT agronomic field accuracy. |
+| Frontend tests | `cd frontend && npm test` | ✅ 7 passed, 3 files (2026-12-22, after fixing 2 test bugs) |
+| Frontend production build | `cd frontend && npm run build` | ✅ built successfully; also verified with GitHub Pages base path + demo mode, assets served under /Climate-Adaptive-Crop-Planner/ |
 | Live weather provider check | admin weather-status endpoint | ⛔ NOT executed |
 | Docker compose stack | `docker compose up --build` | ⛔ NOT executed |
 
-## Environment blockers encountered (this machine)
+## GitHub Pages demo deployment (2026-12-22)
+
+`.github/workflows/pages.yml` builds the frontend with
+`VITE_BASE_PATH=/Climate-Adaptive-Crop-Planner/` and `VITE_DEMO_MODE=true`
+(clearly-labelled sample data, live Open-Meteo weather, no backend) and
+deploys to GitHub Pages at
+https://aishwarya1228-aish.github.io/Climate-Adaptive-Crop-Planner/ once the
+repository owner sets Settings → Pages → Source: "GitHub Actions" (one-time).
+The full system still needs the FastAPI backend + PostgreSQL (see
+docs/DEPLOYMENT.md).
+
+## Environment blockers encountered (original author's machine, 2026-12-16)
 
 1. `python -m pip <anything>` exits with code 1 and prints nothing; `python -m
    ensurepip --upgrade` also fails silently. Python itself runs (3.14.10,

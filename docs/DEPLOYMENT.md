@@ -21,6 +21,16 @@ Copy `.env.example` to `.env` (never commit it) and set:
 The weather integration needs no credentials (Open-Meteo, CC BY 4.0, attribution
 kept in all payloads and reports).
 
+## GitHub Pages demo (frontend only)
+
+`.github/workflows/pages.yml` publishes a clearly-labelled demo build
+(`VITE_DEMO_MODE=true`, sample data in the browser, live Open-Meteo weather,
+no backend) to https://aishwarya1228-aish.github.io/Climate-Adaptive-Crop-Planner/
+on every push to `main`. One-time setup by the repository owner:
+Settings → Pages → Source: "GitHub Actions". To point the Pages frontend at a
+hosted backend instead, build with `VITE_API_BASE_URL=https://<backend>/api/v1`
+and demo mode off, and allow the Pages origin in the backend `CORS_ORIGINS`.
+
 ## Docker Compose (recommended)
 
 ```bash

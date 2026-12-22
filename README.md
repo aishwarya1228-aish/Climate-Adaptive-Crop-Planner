@@ -3,6 +3,8 @@
 **Climate-Adaptive Crop Planning and Sowing Advisory Platform** — Tamil Nadu, India.
 Turning climate data into smarter agricultural decisions.
 
+**Live demo (GitHub Pages, sample data):** https://aishwarya1228-aish.github.io/Climate-Adaptive-Crop-Planner/ — a clearly-labelled demo build; the full system runs the FastAPI backend with PostgreSQL (see `docs/DEPLOYMENT.md`).
+
 AgroClimate Intelligence is a full-stack climate-intelligence SaaS that combines live
 Open-Meteo weather, ERA5 historical climate, farmer-managed soil records, a documented
 crop requirement knowledge base, an explainable rule-based suitability engine, and a

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "../auth/AuthContext.jsx";
@@ -29,7 +29,7 @@ describe("authentication page", () => {
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /sign in/i })).toBeEnabled();
-    expect(screen.getByRole("button", { name: /create account/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /create an account/i })).toBeEnabled();
   });
 
   it("submits login and stores tokens from the API response", async () => {
@@ -45,6 +45,8 @@ describe("authentication page", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     renderAuth();
+    fireEvent.change(screen.getByLabelText(/email/i), { target: { value: "farmer@example.com" } });
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "Password123" } });
     await act(async () => {
       screen.getByRole("button", { name: /sign in/i }).click();
     });
