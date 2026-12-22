@@ -4,14 +4,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        forest: "#173F35",
-        botanical: "#244F43",
-        sage: "#A5B9A1",
-        olive: "#777F52",
-        ivory: "#F7F6F0",
-        stone: "#E9E8DF",
-        charcoal: "#252C29",
-        gold: "#B69A61",
+        forest: "#0B6B4F",
+        botanical: "#0B8457",
+        sage: "#A7F3C5",
+        olive: "#65A30D",
+        ivory: "#F4FFF7",
+        stone: "#D9F2E3",
+        charcoal: "#1F2A24",
+        gold: "#E8A317",
       },
       fontFamily: {
         heading: ["'Plus Jakarta Sans'", "sans-serif"],

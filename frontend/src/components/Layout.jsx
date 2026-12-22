@@ -83,7 +83,7 @@ export default function Layout() {
               <li key={to}>
                 <NavLink to={to} end={end}
                   className={({ isActive }) =>
-                    `flex items-center gap-1.5 whitespace-nowrap px-2.5 py-2 rounded-lg ${isActive ? "bg-sage/40 text-ivory font-medium" : "text-sage hover:bg-botanical"}`}>
+                    `flex items-center gap-1.5 whitespace-nowrap px-2.5 py-2 rounded-lg ${isActive ? "bg-ivory text-forest font-semibold" : "text-sage hover:bg-botanical"}`}>
                   <Icon className="w-4 h-4" aria-hidden="true" />
                   <span className={isTamil ? "ta" : ""}>{t(key)}</span>
                 </NavLink>

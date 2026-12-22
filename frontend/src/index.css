@@ -22,7 +22,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #777f52;
+  outline: 2px solid #65a30d;
   outline-offset: 2px;
 }
 
@@ -31,7 +31,7 @@ textarea:focus-visible {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #a5b9a1;
+  background: #4ade80;
   border-radius: 8px;
 }
 
