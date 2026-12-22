@@ -5,7 +5,7 @@ from io import BytesIO
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
@@ -16,8 +16,8 @@ IVORY = colors.HexColor("#D9F2E3")
 
 H1 = ParagraphStyle("h1", fontName="Times-Bold", fontSize=16, leading=20, alignment=TA_CENTER, textColor=BRAND, spaceAfter=6)
 H2 = ParagraphStyle("h2", fontName="Times-Bold", fontSize=12, leading=16, alignment=TA_CENTER, textColor=BRAND, spaceBefore=12, spaceAfter=6)
-BODY = ParagraphStyle("body", fontName="Times-Roman", fontSize=12, leading=16, alignment=TA_CENTER)
-SMALL = ParagraphStyle("small", fontName="Times-Roman", fontSize=12, leading=16, alignment=TA_CENTER, textColor=colors.HexColor("#1F2A24"))
+BODY = ParagraphStyle("body", fontName="Times-Roman", fontSize=12, leading=16, alignment=TA_LEFT)
+SMALL = ParagraphStyle("small", fontName="Times-Roman", fontSize=12, leading=16, alignment=TA_LEFT, textColor=colors.HexColor("#1F2A24"))
 
 
 def _kv_table(rows: list[tuple[str, str]]) -> Table:
@@ -27,7 +27,7 @@ def _kv_table(rows: list[tuple[str, str]]) -> Table:
         ("BACKGROUND", (0, 0), (0, -1), IVORY),
         ("FONTNAME", (0, 0), (-1, -1), "Times-Roman"),
         ("FONTSIZE", (0, 0), (-1, -1), 12),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("TOPPADDING", (0, 0), (-1, -1), 3),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 3),

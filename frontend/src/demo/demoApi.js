@@ -358,7 +358,8 @@ export async function demoApiFetch(path, options = {}) {
 
 // Formal report layout requested for the in-app advisory PDF:
 // Times New Roman (PDF core Times-Roman/Times-Bold), body text 12 pt,
-// title and headings centred in CAPITAL letters, centred contents, and
+// title and headings centred, bold, in CAPITAL letters; contents
+// left-aligned point by point; and
 // a border line on all four sides of the A4 page.
 function demoReportLines(district) {
   const recs = recommendations(district, 4).recommendations;
@@ -366,9 +367,10 @@ function demoReportLines(district) {
     { text: "AGROCLIMATE INTELLIGENCE", kind: "title" },
     { text: "DEMO ADVISORY REPORT", kind: "heading" },
     { text: "", kind: "body" },
-    { text: `DISTRICT: ${district.name.toUpperCase()}`, kind: "heading" },
-    { text: "This is a demo report generated in the browser from sample data.", kind: "body" },
-    { text: "The full system generates this report via the FastAPI backend.", kind: "body" },
+    { text: "DISTRICT DETAILS", kind: "heading" },
+    { text: `- District: ${district.name}`, kind: "body" },
+    { text: "- This is a demo report generated in the browser from sample data.", kind: "body" },
+    { text: "- The full system generates this report via the FastAPI backend.", kind: "body" },
     { text: "", kind: "body" },
     { text: "TOP DEMO CROP RECOMMENDATIONS", kind: "heading" },
     ...recs.map((r, i) => ({
@@ -377,7 +379,8 @@ function demoReportLines(district) {
     })),
     { text: "", kind: "body" },
     { text: "NOTE", kind: "heading" },
-    { text: "Sample data for demonstration only. Confirm locally before sowing.", kind: "body" },
+    { text: "- Sample data for demonstration only.", kind: "body" },
+    { text: "- Confirm locally before sowing.", kind: "body" },
   ];
 }
 
@@ -412,7 +415,10 @@ function demoReportPdf(district) {
   for (const line of demoReportLines(district)) {
     const style = styles[line.kind];
     if (line.text) {
-      const x = Math.max(48, (pageWidth - timesWidth(line.text, style.size)) / 2);
+      // Title/headings centred; content points left-aligned inside the border.
+      const x = line.kind === "body"
+        ? 64
+        : Math.max(48, (pageWidth - timesWidth(line.text, style.size)) / 2);
       textOps.push(`${style.font} ${style.size} Tf`, `1 0 0 1 ${x.toFixed(1)} ${y} Tm`, `(${escape(line.text)}) Tj`);
     }
     y -= style.leading;
