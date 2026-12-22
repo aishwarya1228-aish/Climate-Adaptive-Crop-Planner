@@ -81,7 +81,10 @@ Docker compose smoke test and live weather-provider check remain unexecuted.
 (clearly-labelled sample data, live Open-Meteo weather, no backend) and
 deploys to GitHub Pages at
 https://aishwarya1228-aish.github.io/Climate-Adaptive-Crop-Planner/ once the
-repository owner sets Settings → Pages → Source: "GitHub Actions" (one-time).
+repository owner enables Pages (one-time). Note: pushing the workflow file
+via the Muse GitHub App failed with 403 (no `workflows` permission), so a
+prebuilt demo is also committed under `docs/`; enabling Pages from branch
+`main` folder `/docs` deploys it without the workflow.
 The full system still needs the FastAPI backend + PostgreSQL (see
 docs/DEPLOYMENT.md).
 

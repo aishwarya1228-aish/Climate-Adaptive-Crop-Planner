@@ -27,7 +27,21 @@ kept in all payloads and reports).
 (`VITE_DEMO_MODE=true`, sample data in the browser, live Open-Meteo weather,
 no backend) to https://aishwarya1228-aish.github.io/Climate-Adaptive-Crop-Planner/
 on every push to `main`. One-time setup by the repository owner:
-Settings → Pages → Source: "GitHub Actions". To point the Pages frontend at a
+Settings → Pages → Source: "GitHub Actions".
+
+Fallback if the workflow file cannot be pushed (the Muse GitHub App lacks
+the `workflows` permission, verified 2026-12-22 with a 403 on tree creation):
+a prebuilt demo is committed under `docs/` (`docs/index.html`, `docs/404.html`,
+`docs/assets/`). In that case set Settings → Pages → Source: "Deploy from a
+branch", Branch: `main`, Folder: `/docs`. Regenerate after frontend changes:
+
+```bash
+cd frontend
+VITE_BASE_PATH=/Climate-Adaptive-Crop-Planner/ VITE_DEMO_MODE=true npm run build
+cp dist/index.html ../docs/index.html
+cp dist/index.html ../docs/404.html
+cp dist/assets/* ../docs/assets/
+``` To point the Pages frontend at a
 hosted backend instead, build with `VITE_API_BASE_URL=https://<backend>/api/v1`
 and demo mode off, and allow the Pages origin in the backend `CORS_ORIGINS`.
 
