@@ -345,13 +345,13 @@ export async function demoApiFetch(path, options = {}) {
       summary: `Demo advisory report for ${district.name} (sample data)`,
     };
     reports = [report, ...reports];
-    return new Response(demoReportText(district), {
-      headers: { "Content-Type": "text/plain" },
+    return new Response(demoReportPdf(district), {
+      headers: { "Content-Type": "application/pdf" },
     });
   }
   if (pathname === "/reports") return { total: reports.length, items: reports };
   if (pathname.startsWith("/reports/")) {
-    return new Blob([demoReportText(district)], { type: "text/plain" });
+    return new Blob([demoReportPdf(district)], { type: "application/pdf" });
   }
   throw new Error(`Demo mode: no sample data for ${pathname}`);
 }
@@ -369,8 +369,38 @@ function demoReportText(district) {
   ].join("\n");
 }
 
+// Build a real, minimal one-page PDF in the browser so the downloaded
+// advisory_report.pdf opens in PDF readers (demo mode has no backend).
+function demoReportPdf(district) {
+  const lines = demoReportText(district).replaceAll("—", "-").split("\n");
+  const escape = (text) => text.replaceAll("\\", "\\\\").replaceAll("(", "\\(").replaceAll(")", "\\)");
+  const content = [
+    "BT", "/F1 13 Tf", "56 780 Td", "18 TL",
+    ...lines.flatMap((line, i) => i === 0 ? [`(${escape(line)}) Tj`] : ["T*", `(${escape(line)}) Tj`]),
+    "ET",
+  ].join("\n");
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets = [];
+  objects.forEach((body, i) => {
+    offsets.push(pdf.length);
+    pdf += `${i + 1} 0 obj\n${body}\nendobj\n`;
+  });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  offsets.forEach((offset) => { pdf += `${String(offset).padStart(10, "0")} 00000 n \n`; });
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return pdf;
+}
+
 export async function demoDownload(path) {
   const { params } = parse(path);
   const district = districtById(params.get("district_id") || profile.district_id);
-  return new Blob([demoReportText(district)], { type: "text/plain" });
+  return new Blob([demoReportPdf(district)], { type: "application/pdf" });
 }

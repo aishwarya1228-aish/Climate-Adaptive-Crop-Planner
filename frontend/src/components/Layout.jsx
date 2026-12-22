@@ -50,12 +50,17 @@ export default function Layout() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setLang(isTamil ? "en" : "ta")}
-              className="flex items-center gap-1 text-sm bg-botanical hover:bg-sage/30 text-ivory rounded-lg px-2.5 py-1.5"
-              aria-label={`Switch language to ${isTamil ? "English" : "Tamil"}`}>
-              <Globe className="w-4 h-4" aria-hidden="true" />
-              <span className={isTamil ? "" : "ta"}>{t("common.languageToggle")}</span>
-            </button>
+            <div className="flex items-center gap-1 text-sm bg-botanical rounded-lg p-1" role="group" aria-label="Language / மொழி">
+              <Globe className="w-4 h-4 ml-1" aria-hidden="true" />
+              <button type="button" onClick={() => setLang("en")} aria-pressed={lang === "en"}
+                className={`rounded-md px-2 py-1 ${lang === "en" ? "bg-ivory text-forest font-semibold" : "text-ivory"}`}>
+                English
+              </button>
+              <button type="button" onClick={() => setLang("ta")} aria-pressed={lang === "ta"}
+                className={`ta rounded-md px-2 py-1 ${lang === "ta" ? "bg-ivory text-forest font-semibold" : "text-ivory"}`}>
+                தமிழ்
+              </button>
+            </div>
             <NavLink to="/app/notifications" className="relative p-2 rounded-lg hover:bg-botanical"
               aria-label={t("nav.notifications")}>
               <Bell className="w-5 h-5" aria-hidden="true" />
